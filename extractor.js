@@ -32,10 +32,9 @@ function parseCacheKey(u) {
   const raw = s.toLowerCase();
   const ne = raw.match(/(?:music\.)?163\.com\/[^\s]*[?&]id=(\d{4,14})/);
   if (ne) return 'netease:' + ne[1];
-  /* 网易云 App 分享口令短链 163cn.tv/<码>：前端拿不到真实 id，
-   * 用短链码作稳定键，与后端 music.mjs 的 musicCacheKey 一致。 */
-  const neShort = raw.match(/163cn\.tv\/([a-z0-9]{4,16})/);
-  if (neShort) return 'netease:s:' + neShort[1];
+  /* 163cn.tv 短链：与 parser/music.mjs 同构，键用短码（小写） */
+  const sb = raw.match(/(?:163cn\.tv|163cn\.com)\/([a-z0-9]{5,12})/);
+  if (sb) return 'netease:s:' + sb[1];
   /* 汽水两种分享形态：track_id=（数字）与 /s/<短码>（键统一小写） */
   if (/qishui|music\.douyin\.com/.test(raw)) {
     const tr = raw.match(/track_id=(\d{10,20})/);
@@ -284,33 +283,7 @@ function exResultHTML(r, plat) {
     return raw(s);
   };
   let body = '', total = 0;
-  /* 剧集类（B站番剧/电影、爱奇艺剧集）：拿不到直链时（noPlay）不渲染空播放器，
-   * 改为展示封面 + 剧集信息 + 分集列表 + 会员/试看提示，让用户至少看清这是什么、有哪些集。 */
-  if (r.kind === 'video' && (r.noPlay || !r.play)) {
-    const coverHTML = r.cover ? `<img class="ex-bili-cover" src="${escAttr(muImg(r.cover))}" alt="${esc(r.title || '')}">` : '';
-    const eps = Array.isArray(r.episodes) ? r.episodes : [];
-    const epList = eps.length
-      ? `<div class="ex-bili-eps">` + eps.map((e, i) =>
-          `<div class="ex-bili-ep"><span class="ex-ep-idx">${i + 1}</span><span class="ex-ep-title">${esc(e.title || '正片')}</span>${e.badge ? `<span class="ex-ep-badge">${esc(e.badge)}</span>` : ''}</div>`
-        ).join('') + `</div>`
-      : '';
-    const tip = esc(r.note || '直链受会员或区域限制，完整版需会员登录；本地解析或境内 IP 通常可拿到试看直链');
-    const vipTag = r.isVip ? '<div class="ex-bili-preview">会员内容 · 完整版需开通VIP</div>'
-      : (r.preview ? '<div class="ex-bili-preview">试看内容 · 完整版需会员</div>' : '');
-    const descHTML = r.desc ? `<div class="ex-bili-desc">${esc(r.desc)}</div>` : '';
-    body = `<div class="ex-bili-meta">
-        ${coverHTML}
-        <div class="ex-bili-info">
-          ${r.seasonTitle ? `<div class="ex-bili-season">${esc(r.seasonTitle)}</div>` : ''}
-          ${r.episodeCount ? `<div class="ex-bili-count">共 ${r.episodeCount} 集</div>` : ''}
-          ${vipTag}
-        </div>
-      </div>
-      ${descHTML}
-      ${epList}
-      <div class="ex-bili-tip">${tip}</div>`;
-    total = 0; /* 没有可存直链，禁止存入 */
-  } else if (r.kind === 'video') {
+  if (r.kind === 'video') {
     total = 1;
     body = `<video class="ex-video" controls playsinline preload="metadata" ${r.cover ? `poster="${escAttr(muImg(r.cover))}"` : ''} src="${escAttr(mu(r.play))}"></video>
       <label class="ex-pickone"><input type="checkbox" class="ex-chk" data-i="0" checked> 把这个视频存进壁纸库</label>`;
@@ -346,12 +319,8 @@ function exResultHTML(r, plat) {
     ${xInfo}
     ${body}
     <div class="ex-actions">
-      ${total === 0
-        ? '<button class="btn primary" id="ex-save" disabled>无可存直链</button>'
-        : `<button class="btn primary" id="ex-save">存入壁纸库（${total}）</button>`}
-      ${(r.noPlay || !r.play) && r.kind === 'video'
-        ? '' /* 剧集无直链时不显示下载按钮 */
-        : `<button class="btn ghost" id="ex-dlall">${r.kind === 'video' ? '下载视频' : '下载全部'}</button>`}
+      <button class="btn primary" id="ex-save">存入壁纸库（${total}）</button>
+      <button class="btn ghost" id="ex-dlall">${r.kind === 'video' ? '下载视频' : '下载全部'}</button>
       <button class="btn ghost" id="ex-open">打开原链接</button>
     </div>
     <div class="hint" id="ex-prog"></div>`;

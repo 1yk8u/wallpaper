@@ -40,6 +40,9 @@ export function musicCacheKey(u) {
   const raw = s.toLowerCase();
   const ne = raw.match(/(?:music\.)?163\.com\/[^\s]*[?&]id=(\d{4,14})/);
   if (ne) return 'netease:' + ne[1];
+  /* 163cn.tv 短链：键用「netease:s:<短码>」（与前端/旧缓存同构，resolve 后再拿真实 id） */
+  const sb = raw.match(/(?:163cn\.tv|163cn\.com)\/([a-z0-9]{5,12})/);
+  if (sb) return 'netease:s:' + sb[1];
   if (/qishui|music\.douyin\.com/.test(raw)) {
     const tr = raw.match(/track_id=(\d{10,20})/);
     if (tr) return 'qishui:' + tr[1];
@@ -167,6 +170,8 @@ async function neteaseMeta(id) {
 }
 
 async function neteaseAudio(id, key) {
+  /* 多端点尝试：enhance player url → outer 直链；都拿不到音频时返回 noPlay 元数据，
+   * 不抛错——版权受限/需登录的歌至少让用户看到歌名封面、点「打开原曲」。 */
   let src = '';
   try {
     const p = await (await fetchT(
@@ -175,8 +180,14 @@ async function neteaseAudio(id, key) {
     src = (p && p.data && p.data[0] && p.data[0].url) || '';
   } catch (e) { /* 回退 outer */ }
   if (!src) src = 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3';
-  const bytes = await grabBytes(src, NE_H);
-  return storeAudio(key, bytes);
+  try {
+    const bytes = await grabBytes(src, NE_H);
+    return storeAudio(key, bytes);
+  } catch (e) {
+    console.log('  网易云音频不可用(' + (e.message || e) + ')，返回元数据(noPlay)');
+    return { localAudio: '', audioExt: '', audioSize: 0, audioMime: '', noPlay: true,
+             note: '官方未开放试听直链（版权或需登录）' };
+  }
 }
 
 async function parseNeteaseMusic(id, key) {
@@ -335,7 +346,16 @@ export async function parseMusicLink(raw) {
   const url = String(raw || '').trim();
   const key = musicCacheKey(url);
   let result;
-  if (key.startsWith('netease:')) result = await parseNeteaseMusic(key.slice(8), key);
+  if (key.startsWith('netease:')) {
+    /* 短链接（netease:s:<短码>）：跟随重定向拿真实 song id，缓存键仍用短码保持兼容 */
+    let id = key.slice(8);
+    if (!/^\d{5,14}$/.test(id)) {
+      const finalURL = await resolveShort(url);
+      id = (String(finalURL).match(/[?&]id=(\d{5,14})/) || [])[1] || '';
+      if (!id) throw new Error('网易云短链解析失败（拿不到歌曲 id）');
+    }
+    result = await parseNeteaseMusic(id, key);
+  }
   else if (key.startsWith('qishui:')) result = await parseQishuiMusic(url, key);
   else throw new Error('不是支持的音乐分享链接（只支持网易云 / 汽水单曲）');
   return { ...result, key, ts: new Date().toISOString() };

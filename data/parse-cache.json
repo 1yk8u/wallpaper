@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T07:23:06.594Z",
+  "updated": "2026-11-29T09:27:00.002Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -7248,15 +7248,19 @@
       "artist": "群星",
       "album": "热门华语275",
       "cover": "data/covers/cv_7ed8b5f29af13967.png",
-      "localAudio": "data/audio/au_7ed8b5f29af13967.mp3",
-      "audioExt": "mp3",
-      "audioSize": 4276601,
-      "audioMime": "audio/mpeg",
+      "localAudio": "",
+      "audioExt": "",
+      "audioSize": 0,
+      "audioMime": "",
+      "noPlay": true,
+      "note": "官方未开放试听直链",
       "matched": false,
-      "source": "网易云官方试听（自家仓库同源缓存）",
-      "via": "网易云官方试听（自家仓库同源缓存）",
+      "source": "网易云公开元数据（无试听权限）",
+      "key": "netease:33894312",
+      "ts": "2026-11-29T09:26:59.996Z",
+      "via": "网易云公开元数据（无试听权限）",
       "platformName": "网易云音乐",
-      "ts": "2026-11-15T05:09:26.149Z"
+      "engine": "1.2.0"
     },
     "x:2121280846183137564": {
       "kind": "images",

@@ -51,7 +51,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PARSED_DIR = path.join(ROOT, 'data', 'parsed');
 const CACHE_PATH = path.join(ROOT, 'data', 'parse-cache.json');
 
-const MUSIC_RE = /(?:(?:music\.)?163\.com|163cn\.tv|qishui\.douyin\.com|music\.douyin\.com)/i;
+const MUSIC_RE = /(?:(?:music\.)?163\.com|qishui\.douyin\.com|music\.douyin\.com)/i;
 const isMusicURL = u => MUSIC_RE.test(String(u || ''));
 /* 与 parser/xmedia.mjs 的 X_RE、前端 PLATFORMS.x 保持同构 */
 const X_RE = /(?:^|\.|\/)(?:x\.com|twitter\.com|fxtwitter\.com|fixupx\.com|vxtwitter\.com|twimg\.com|t\.co)(?:\/|$)/i;
@@ -164,16 +164,6 @@ async function runOne(raw) {
     kind: r.kind, images: r.images || [], play: r.play || '', cover: r.cover || '',
     title: r.title || '', via: r.via || '接口', platform: r.platform || key,
     platformName: plat.name, ts: ts(),
-    /* 剧集类元数据（B站 ep/ss、爱奇艺等）：透传给前端展示封面/标题/分集/试看标记 */
-    ...(r.preview !== undefined ? { preview: r.preview } : {}),
-    ...(r.episodes ? { episodes: r.episodes } : {}),
-    ...(r.seasonTitle ? { seasonTitle: r.seasonTitle } : {}),
-    ...(r.episodeCount !== undefined ? { episodeCount: r.episodeCount } : {}),
-    ...(r.noPlay ? { noPlay: r.noPlay } : {}),
-    ...(r.note ? { note: r.note } : {}),
-    ...(r.isVip !== undefined ? { isVip: r.isVip } : {}),
-    ...(r.isPreview !== undefined ? { isPreview: r.isPreview } : {}),
-    ...(r.desc ? { desc: r.desc } : {}),
   };
 }
 
@@ -204,7 +194,6 @@ for (const raw of urls) {
     const entry = cKey
       ? { ...r, engine: ENGINE_VERSION, ts: r.ts || ts() }
       : {
-          ...r,  /* 保留全部字段（B站剧集的 preview/episodes/seasonTitle 等） */
           kind: r.kind, images: r.images || [], play: r.play || '', cover: r.cover || '',
           title: r.title || '', via: r.via || '', platform: r.platform,
           engine: ENGINE_VERSION, ts: r.ts,

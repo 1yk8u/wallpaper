@@ -32,6 +32,10 @@ function parseCacheKey(u) {
   const raw = s.toLowerCase();
   const ne = raw.match(/(?:music\.)?163\.com\/[^\s]*[?&]id=(\d{4,14})/);
   if (ne) return 'netease:' + ne[1];
+  /* 网易云 App 分享口令短链 163cn.tv/<码>：前端拿不到真实 id，
+   * 用短链码作稳定键，与后端 music.mjs 的 musicCacheKey 一致。 */
+  const neShort = raw.match(/163cn\.tv\/([a-z0-9]{4,16})/);
+  if (neShort) return 'netease:s:' + neShort[1];
   /* 汽水两种分享形态：track_id=（数字）与 /s/<短码>（键统一小写） */
   if (/qishui|music\.douyin\.com/.test(raw)) {
     const tr = raw.match(/track_id=(\d{10,20})/);

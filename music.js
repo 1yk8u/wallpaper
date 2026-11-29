@@ -32,7 +32,7 @@ const Music = (() => {
     { key: 'netease', name: '网易云音乐', short: '网易云', color: '#e60026',
       test: /(?:music\.)?163\.com|163cn\.tv/i,
       glyph: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/>',
-      idRe: /(?:song[/=]|\bid=|songId=)(\d{5,14})/i },
+      idRe: /(?:song[/=]|\bid=|songId=)(\d{5,14})|163cn\.tv\/([a-z0-9]{4,16})/i },
     { key: 'qishui', name: '汽水音乐', short: '汽水', color: '#00b8bf',
       test: /qishui\.douyin\.com|music\.douyin\.com/i,
       glyph: '<path d="M4 15c2-3 4-3 6 0s4 3 6 0 3-2 4-1" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/>',
@@ -104,7 +104,10 @@ const Music = (() => {
     if (e.data && typeof e.data === 'object') return e.data;
     return e;
   }
-  const good = e => !!(e && e.kind === 'music' && !e.err && e.localAudio && LOCAL_AUDIO_RE.test(e.localAudio));
+  /* 可用结果两类：① 有同源音频可播放；② 无试听权限但拿到了公开元数据（noPlay）。
+   * 后者也要展示歌名/歌手/封面 + 提示，不能判成失败反复派单。 */
+  const good = e => !!(e && e.kind === 'music' && !e.err &&
+    ((e.localAudio && LOCAL_AUDIO_RE.test(e.localAudio)) || (e.noPlay && e.title)));
 
   /* 新结果的 JSON 可经 GitHub API 立刻读到，但 Pages 音频可能还没发布。
    * 刚入库的 15 分钟改读自家仓库 raw（文件名固定、无签名、可长期缓存），
@@ -141,6 +144,8 @@ const Music = (() => {
     } catch (e) {}
     if (!key) {
       key = (s.platform === 'netease' && /^\d{4,14}$/.test(s.id)) ? 'netease:' + s.id
+        : (s.platform === 'netease' && /163cn\.tv\/([a-z0-9]{4,16})/i.test(s.page || s.url || ''))
+          ? 'netease:s:' + String((s.page || s.url).match(/163cn\.tv\/([a-z0-9]{4,16})/i)[1]).toLowerCase()
         : (s.platform === 'qishui' && s.id) ? 'qishui:' + s.id : '';
     }
     return key;
@@ -201,6 +206,17 @@ const Music = (() => {
       }
     }
     const media = row.querySelector('.mu-media');
+    /* 无试听权限（会员/版权受限）：只展示公开元数据，不渲染空播放器，
+     * 明确提示去「打开原曲」，并禁用下载/入库。合规边界：不绕过会员限制。 */
+    if (e.noPlay && !s.localAudio) {
+      s.noPlay = true; s.note = e.note || '该歌曲无试听权限';
+      if (media) media.innerHTML = '<span class="mu-noaudio">' + esc(s.note) + ' · 点「打开原曲」收听</span>';
+      const btnDl = row.querySelector('.mu-btn-dl'); if (btnDl) btnDl.disabled = true;
+      const btnSv = row.querySelector('.mu-btn-save'); if (btnSv) btnSv.disabled = true;
+      const note = row.querySelector('.mu-enrich');
+      if (note) note.textContent = s.source || s.note;
+      return;
+    }
     if (media && s.localAudio) {
       /* 试听走最快 CDN 起步，加载失败按候选逐级回退并接回进度，避免播放中断。
        * 全部候选支持 Range 206，拖动进度条不会从头重下。 */

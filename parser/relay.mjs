@@ -51,7 +51,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PARSED_DIR = path.join(ROOT, 'data', 'parsed');
 const CACHE_PATH = path.join(ROOT, 'data', 'parse-cache.json');
 
-const MUSIC_RE = /(?:(?:music\.)?163\.com|qishui\.douyin\.com|music\.douyin\.com)/i;
+const MUSIC_RE = /(?:(?:music\.)?163\.com|163cn\.tv|qishui\.douyin\.com|music\.douyin\.com)/i;
 const isMusicURL = u => MUSIC_RE.test(String(u || ''));
 /* 与 parser/xmedia.mjs 的 X_RE、前端 PLATFORMS.x 保持同构 */
 const X_RE = /(?:^|\.|\/)(?:x\.com|twitter\.com|fxtwitter\.com|fixupx\.com|vxtwitter\.com|twimg\.com|t\.co)(?:\/|$)/i;

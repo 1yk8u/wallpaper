@@ -213,8 +213,10 @@ for (const raw of urls) {
     const error = { code: e.code || 'UNKNOWN', message: String(e.message || e).slice(0, 200) };
     const cacheNow = readCache().entries;
     const prior = cacheNow[cKey || baseKey] || cacheNow[baseKey];
-    /* 之前成功过就别用失败覆盖；轻量文件里回吐旧结果，前端立刻能出图 */
-    if (prior && !prior.err) {
+    /* 之前成功过就别用失败覆盖；轻量文件里回吐旧结果，前端立刻能出图。
+     * 音乐条目的「成功」判定：有同源音频(localAudio) 或明确的无音频元数据(noPlay)；
+     * 早期旧版写下的空壳条目（无 localAudio 也无 noPlay）不算成功，允许重新代抓。 */
+    if (prior && !prior.err && (prior.kind !== 'music' || prior.localAudio || prior.noPlay)) {
       const light = {
         key: cKey || baseKey, ok: true, cached: true,
         data: { ...prior, kind: prior.kind, images: prior.images || [], play: prior.play || '', cover: prior.cover || '', title: prior.title || '' },

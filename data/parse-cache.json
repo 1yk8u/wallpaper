@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T06:53:23.254Z",
+  "updated": "2026-11-29T07:23:06.594Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -7839,6 +7839,29 @@
       "platform": "generic",
       "platformName": "通用直链",
       "ts": "2026-11-29T06:53:23.248Z",
+      "engine": "1.2.0"
+    },
+    "netease:s:bl7gngjj": {
+      "kind": "music",
+      "platform": "netease",
+      "id": "208902",
+      "title": "红色高跟鞋",
+      "artist": "蔡健雅",
+      "album": "若你碰到他",
+      "cover": "data/covers/cv_1f2444390eced430.png",
+      "localAudio": "",
+      "audioExt": "",
+      "audioSize": 0,
+      "audioMime": "",
+      "noPlay": true,
+      "note": "官方未开放试听直链",
+      "matched": false,
+      "source": "网易云公开元数据（无试听权限）",
+      "shortUrl": "https://163cn.tv/bl7gnGJj",
+      "key": "netease:s:bl7gngjj",
+      "ts": "2026-11-29T07:23:06.588Z",
+      "via": "网易云公开元数据（无试听权限）",
+      "platformName": "网易云音乐",
       "engine": "1.2.0"
     }
   },

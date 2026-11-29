@@ -40,10 +40,6 @@ export function musicCacheKey(u) {
   const raw = s.toLowerCase();
   const ne = raw.match(/(?:music\.)?163\.com\/[^\s]*[?&]id=(\d{4,14})/);
   if (ne) return 'netease:' + ne[1];
-  /* 网易云 App 分享口令短链（163cn.tv/<码>）：前端拿不到真实 id，
-   * 用短链码作为稳定键；后端解析时 resolve 到真实 id 抓元数据/音频。 */
-  const neShort = raw.match(/163cn\.tv\/([a-z0-9]{4,16})/);
-  if (neShort) return 'netease:s:' + neShort[1];
   if (/qishui|music\.douyin\.com/.test(raw)) {
     const tr = raw.match(/track_id=(\d{10,20})/);
     if (tr) return 'qishui:' + tr[1];
@@ -170,43 +166,26 @@ async function neteaseMeta(id) {
   };
 }
 
-/* 返回 { ok:true, ...storeAudio } 或 { ok:false, reason }；
- * 拿不到试听（会员/VIP/版权：接口 code=-110 或 outer 跳 404）时不抛错，
- * 让上层仍能返回歌名/歌手/封面等公开元数据，前端降级展示「打开原曲」。 */
 async function neteaseAudio(id, key) {
-  let src = '', code = 0;
+  let src = '';
   try {
     const p = await (await fetchT(
       'https://music.163.com/api/song/enhance/player/url?ids=' + encodeURIComponent('[' + id + ']') + '&br=128000',
       { headers: NE_H }, 30000)).json();
-    const row = (p && p.data && p.data[0]) || {};
-    src = row.url || '';
-    code = row.code || 0;
+    src = (p && p.data && p.data[0] && p.data[0].url) || '';
   } catch (e) { /* 回退 outer */ }
-  if (src) {
-    try { return { ok: true, ...storeAudio(key, await grabBytes(src, NE_H)) }; }
-    catch (e) { /* 直链失效继续回退 */ }
-  }
-  try {
-    const outer = 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3';
-    /* outer 302 到 /404 时 grabBytes 会判成网页，直接抛错被 catch */
-    return { ok: true, ...storeAudio(key, await grabBytes(outer, NE_H)) };
-  } catch (e) {
-    return { ok: false, reason: (code === -110) ? '该歌曲仅会员/版权受限，官方不提供试听' : '官方未开放试听直链' };
-  }
+  if (!src) src = 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3';
+  const bytes = await grabBytes(src, NE_H);
+  return storeAudio(key, bytes);
 }
 
-async function parseNeteaseMusic(id, key, extra = {}) {
+async function parseNeteaseMusic(id, key) {
   const meta = await neteaseMeta(id);
   const audio = await neteaseAudio(id, key);
   const cover = await localizeCover(meta.cover, key, 'https://music.163.com/');
   return {
     kind: 'music', platform: 'netease', id: String(id),
-    ...meta, cover,
-    ...(audio.ok ? audio : { localAudio: '', audioExt: '', audioSize: 0, audioMime: '', noPlay: true, note: audio.reason }),
-    matched: false,
-    source: audio.ok ? '网易云官方试听（自家仓库同源缓存）' : '网易云公开元数据（无试听权限）',
-    ...extra,
+    ...meta, cover, ...audio, matched: false, source: '网易云官方试听（自家仓库同源缓存）',
   };
 }
 
@@ -356,15 +335,7 @@ export async function parseMusicLink(raw) {
   const url = String(raw || '').trim();
   const key = musicCacheKey(url);
   let result;
-  if (key.startsWith('netease:s:')) {
-    /* 163cn.tv 短链：先跟随 302 拿真实 id，再按普通网易云单曲处理。
-     * 缓存键仍用短链码，保证前端（拿不到真实 id）能命中。 */
-    const shortURL = (String(url).match(/https?:\/\/[^\s"'<>（）()【】，。]+/) || [])[0] || url;
-    const finalURL = await resolveShort(shortURL);
-    const idm = String(finalURL).match(/[?&]id=(\d{4,14})/);
-    if (!idm) throw new Error('网易云短链无法解析出歌曲 ID');
-    result = await parseNeteaseMusic(idm[1], key, { shortUrl: url });
-  } else if (key.startsWith('netease:')) result = await parseNeteaseMusic(key.slice(8), key);
+  if (key.startsWith('netease:')) result = await parseNeteaseMusic(key.slice(8), key);
   else if (key.startsWith('qishui:')) result = await parseQishuiMusic(url, key);
   else throw new Error('不是支持的音乐分享链接（只支持网易云 / 汽水单曲）');
   return { ...result, key, ts: new Date().toISOString() };

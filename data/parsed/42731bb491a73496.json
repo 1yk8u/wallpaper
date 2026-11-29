@@ -1,6 +1,7 @@
 {
   "key": "netease:33894312",
   "ok": true,
+  "cached": true,
   "data": {
     "kind": "music",
     "platform": "netease",
@@ -20,8 +21,11 @@
     "key": "netease:33894312",
     "ts": "2026-11-29T09:26:59.996Z",
     "via": "网易云公开元数据（无试听权限）",
-    "platformName": "网易云音乐"
+    "platformName": "网易云音乐",
+    "engine": "1.2.0",
+    "images": [],
+    "play": ""
   },
   "engine": "1.2.0",
-  "ts": "2026-11-29T09:26:59.996Z"
+  "ts": "2026-11-29T09:57:43.871Z"
 }

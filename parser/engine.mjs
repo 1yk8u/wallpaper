@@ -70,6 +70,7 @@ export const PLATFORMS = {
   douyin:      { name: '抖音',     test: /douyin\.com|iesdouyin\.com|amemv\.com/i,           short: /v\.douyin\.com/i },
   kuaishou:    { name: '快手',     test: /kuaishou\.com|chenzhongtech\.com|kuaishouapp\.com/i, short: /v\.kuaishou\.com|v\.m\.chenzhongtech\.com/i },
   bilibili:    { name: '哔哩哔哩', test: /bilibili\.com|b23\.tv/i,                            short: /b23\.tv/i },
+  iqiyi:       { name: '爱奇艺',   test: /iqiyi\.com|iqiyi\.cn|qiyi\.com/i,                    short: /iqiyi\.cn/i },
   xiaohongshu: { name: '小红书',   test: /xiaohongshu\.com|xhslink\.com/i,                    short: /xhslink\.com/i },
 };
 
@@ -672,6 +673,88 @@ async function parseBilibili(url) {
   fail('RISK', 'B 站 playurl 没给直链（可能是会员/区域限制），可先用网页端缓存观看');
 }
 
+/* ---- 爱奇艺：官方公开页面 __INITIAL_STATE__，只取公开元数据 ---- *
+ * 移动端播放页把 videoInfo / videoList 等公开信息塞进 window.__INITIAL_STATE__。
+ * 这里只提取标题、封面、简介、VIP 标记、分集列表——都是页面上公开可见的内容。
+ * 不解析/不破解会员直链：会员内容只展示元数据，play 留空由前端降级展示。 */
+async function parseIqiyi(url) {
+  // 移动端页面带完整 SSR 状态；PC 页是空壳，强制走 m.iqiyi.com。
+  // 注意移动页必须带 .html 后缀，否则返回「页面不存在」。
+  let m = url.match(/\/(?:v|w|p)_([A-Za-z0-9]+)/i) || url.match(/[?&](?:vid|qipuId)=([A-Za-z0-9]+)/i);
+  const id = m ? m[1] : '';
+  const pageUrl = /m\.iqiyi\.com/i.test(url)
+    ? (/\.html$/i.test(url) ? url : url.replace(/\/+$/, '') + '.html')
+    : (id ? 'https://m.iqiyi.com/v_' + id + '.html' : url);
+  const page = await getHTML(pageUrl, {
+    mobile: true,
+    headers: { referer: 'https://www.iqiyi.com/' },
+  });
+  const meta = metaTags(page.html);
+
+  // __INITIAL_STATE__ 由 extractStates 统一提取（它已支持 window.__INITIAL_STATE__）
+  let vi = null, pl = null, seo = null;
+  for (const st of extractStates(page.html)) {
+    const p = st.data && st.data.play;
+    if (!p || typeof p !== 'object') continue;
+    if (p.videoInfo && !vi) vi = p.videoInfo;
+    if (p.videoList && !pl) pl = p.videoList;
+    if (p.seoInfo && !seo) seo = p.seoInfo;
+  }
+
+  // 页面不存在 / 风控
+  if (!vi || !vi.videoName) {
+    const t = meta.title || '';
+    if (/不存在|404|出错/i.test(t)) fail('STRUCT', '爱奇艺页面不存在或链接已失效');
+    fail('RISK', '爱奇艺页面没拿到公开数据（可能需要登录或在境外被拦），请粘贴完整播放页链接');
+  }
+
+  const title = String(vi.videoName || vi.shortTitle || (seo && seo.title) || meta.title || '爱奇艺视频').slice(0, 100);
+  const cover = cleanURL(vi.imageUrl || '') || meta.image || '';
+  const desc = String(vi.desc || vi.focus || (seo && seo.description) || '').replace(/[\r\n\t]+/g, ' ').slice(0, 300);
+  const isVip = !!(vi.isVip || vi.vip || vi.payMark > 0);
+  const isPreview = !!(vi.isPreview || vi.isTrailer);
+
+  /* 分集列表：videoList.videos[] 里每集有 qipuId / title / duration */
+  const vids = (pl && Array.isArray(pl.videos)) ? pl.videos : [];
+  const episodes = vids.map(v => ({
+    epId: String(v.qipuId || v.videoId || v.id || ''),
+    title: String(v.title || v.name || '正片').slice(0, 80),
+    duration: v.duration || '',
+    cover: cleanURL(v.imageUrl || v.img || '') || '',
+    badge: (v.isVip || v.payMark > 0) ? '会员' : '',
+  })).filter(e => e.epId).slice(0, 500);
+
+  // 当前集在分集列表里的序号（仅当标题本身不含「第X集」时才追加，避免重复）
+  const curIdx = episodes.findIndex(e => e.epId === String(vi.qipuId || vi.videoId));
+  const epLabel = (curIdx >= 0 && !/第\d+集/.test(title)) ? ' · 第' + (curIdx + 1) + '集' : '';
+
+  /* 公开直链：只从页面 meta/内联数据里找明确是 mp4/m3u8 的免费源，
+   * 绝不调用任何需要签名/会员凭证的播放接口。找不到就 play 留空。 */
+  let play = '';
+  const rawVids = scanRawURLs(page.html, /iqiyi|iqiyipic|qiyi\.com/i).filter(u => VID_EXT.test(u) || /\.m3u8(\?|$)/i.test(u));
+  if (rawVids.length) play = cleanURL(rawVids[0]);
+  if (!play && meta.video) play = cleanURL(meta.video);
+
+  return {
+    kind: play ? 'video' : 'video',
+    images: [],
+    play,
+    cover,
+    title: title + epLabel,
+    desc,
+    isVip,
+    isPreview,
+    noPlay: !play,
+    episodes,
+    episodeCount: episodes.length,
+    seasonTitle: (pl && (pl.albumName || pl.name)) || vi.albumName || title.replace(/第\d+集.*$/, ''),
+    via: play ? 'iqiyi-public-meta' : 'iqiyi-public-meta-only',
+    note: isVip
+      ? '这集是会员内容，仅展示公开信息（标题/封面/分集），完整版需爱奇艺VIP。'
+      : (play ? '免费内容，公开源播放。' : '未找到公开直链，仅展示标题/封面/分集信息。'),
+  };
+}
+
 /* ---- 小红书：__INITIAL_STATE__ / og meta / CDN 深扫 ---- */
 async function parseXiaohongshu(url) {
   const page = await getHTML(url, { mobile: true, headers: { referer: 'https://www.xiaohongshu.com/' } });
@@ -816,6 +899,7 @@ export async function parse(rawUrl, opt = {}) {
   else if (plat.key === 'douyin') result = await parseDouyin(finalURL, { input });
   else if (plat.key === 'kuaishou') result = await parseKuaishou(finalURL, { input });
   else if (plat.key === 'bilibili') result = await parseBilibili(finalURL);
+  else if (plat.key === 'iqiyi') result = await parseIqiyi(finalURL);
   else if (plat.key === 'xiaohongshu') result = await parseXiaohongshu(finalURL);
   else result = await parseGeneric(finalURL);
 

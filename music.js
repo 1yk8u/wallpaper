@@ -30,9 +30,10 @@ const Music = (() => {
 
   const PLATS = [
     { key: 'netease', name: '网易云音乐', short: '网易云', color: '#e60026',
-      test: /(?:music\.)?163\.com|163cn\.tv/i,
+      test: /(?:music\.)?163\.com|163cn\.tv|163cn\.com/i,
       glyph: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/>',
-      idRe: /(?:song[/=]|\bid=|songId=)(\d{5,14})|163cn\.tv\/([a-z0-9]{4,16})/i },
+      /* 数字 id 第二组：163cn.tv/<短码>（键与中转同构：netease:s:<短码>） */
+      idRe: /(?:song[/=]|\bid=|songId=)(\d{5,14})|(?:163cn\.tv|163cn\.com)\/([a-z0-9]{5,12})/i },
     { key: 'qishui', name: '汽水音乐', short: '汽水', color: '#00b8bf',
       test: /qishui\.douyin\.com|music\.douyin\.com/i,
       glyph: '<path d="M4 15c2-3 4-3 6 0s4 3 6 0 3-2 4-1" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/>',
@@ -104,10 +105,7 @@ const Music = (() => {
     if (e.data && typeof e.data === 'object') return e.data;
     return e;
   }
-  /* 可用结果两类：① 有同源音频可播放；② 无试听权限但拿到了公开元数据（noPlay）。
-   * 后者也要展示歌名/歌手/封面 + 提示，不能判成失败反复派单。 */
-  const good = e => !!(e && e.kind === 'music' && !e.err &&
-    ((e.localAudio && LOCAL_AUDIO_RE.test(e.localAudio)) || (e.noPlay && e.title)));
+  const good = e => !!(e && e.kind === 'music' && !e.err && e.localAudio && LOCAL_AUDIO_RE.test(e.localAudio));
 
   /* 新结果的 JSON 可经 GitHub API 立刻读到，但 Pages 音频可能还没发布。
    * 刚入库的 15 分钟改读自家仓库 raw（文件名固定、无签名、可长期缓存），
@@ -143,9 +141,9 @@ const Music = (() => {
       if (typeof parseCacheKey === 'function') key = parseCacheKey(s.page || s.url) || '';
     } catch (e) {}
     if (!key) {
+      /* 回退：数字 id → netease:<id>；短码 id → netease:s:<短码>（与中转/后端同构） */
       key = (s.platform === 'netease' && /^\d{4,14}$/.test(s.id)) ? 'netease:' + s.id
-        : (s.platform === 'netease' && /163cn\.tv\/([a-z0-9]{4,16})/i.test(s.page || s.url || ''))
-          ? 'netease:s:' + String((s.page || s.url).match(/163cn\.tv\/([a-z0-9]{4,16})/i)[1]).toLowerCase()
+        : (s.platform === 'netease' && /^[a-z0-9]{5,12}$/i.test(s.id)) ? 'netease:s:' + s.id.toLowerCase()
         : (s.platform === 'qishui' && s.id) ? 'qishui:' + s.id : '';
     }
     return key;
@@ -170,6 +168,11 @@ const Music = (() => {
         e = flat(got) || e;
       }
       if (good(e)) applyMeta(s, e, row);
+      else if (e && e.kind === 'music' && !e.err) {
+        /* 元数据命中但没有同源音频（版权/登录受限）：歌名封面照常显示，media 区给明确提示 */
+        applyMeta(s, e, row);
+        failMeta(s, row, noteEl, e.note || '官方未开放试听直链，可点「打开原曲」');
+      }
       else failMeta(s, row, noteEl, '自家仓库还在准备音频，再点一次解析即可');
     } catch (err) {
       failMeta(s, row, noteEl, '仓库取音频失败，再点一次解析即可');
@@ -180,7 +183,10 @@ const Music = (() => {
     if (note) note.textContent = msg;
     if (!row || s.localAudio) return;
     const media = row.querySelector('.mu-media');
-    if (media) media.innerHTML = '<span class="mu-noaudio">自家仓库还没备好音频 · 可先点「打开原曲」</span>';
+    /* 已应用元数据（有封面）时保留封面，只换提示行 */
+    const cover = row.querySelector('.mu-cover');
+    media.innerHTML = (cover && cover.outerHTML ? cover.outerHTML : '') +
+      '<span class="mu-noaudio">' + esc(msg) + '</span>';
   }
 
   function applyMeta(s, e, row) {
@@ -206,17 +212,6 @@ const Music = (() => {
       }
     }
     const media = row.querySelector('.mu-media');
-    /* 无试听权限（会员/版权受限）：只展示公开元数据，不渲染空播放器，
-     * 明确提示去「打开原曲」，并禁用下载/入库。合规边界：不绕过会员限制。 */
-    if (e.noPlay && !s.localAudio) {
-      s.noPlay = true; s.note = e.note || '该歌曲无试听权限';
-      if (media) media.innerHTML = '<span class="mu-noaudio">' + esc(s.note) + ' · 点「打开原曲」收听</span>';
-      const btnDl = row.querySelector('.mu-btn-dl'); if (btnDl) btnDl.disabled = true;
-      const btnSv = row.querySelector('.mu-btn-save'); if (btnSv) btnSv.disabled = true;
-      const note = row.querySelector('.mu-enrich');
-      if (note) note.textContent = s.source || s.note;
-      return;
-    }
     if (media && s.localAudio) {
       /* 试听走最快 CDN 起步，加载失败按候选逐级回退并接回进度，避免播放中断。
        * 全部候选支持 Range 206，拖动进度条不会从头重下。 */

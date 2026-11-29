@@ -280,8 +280,8 @@ function exResultHTML(r, plat) {
     return raw(s);
   };
   let body = '', total = 0;
-  /* B站番剧/电影剧集：境外代抓拿不到直链时（noPlay），不渲染空播放器，
-   * 改为展示封面 + 剧集信息 + 分集列表 + 试看提示，让用户至少看清这是什么、有哪些集。 */
+  /* 剧集类（B站番剧/电影、爱奇艺剧集）：拿不到直链时（noPlay）不渲染空播放器，
+   * 改为展示封面 + 剧集信息 + 分集列表 + 会员/试看提示，让用户至少看清这是什么、有哪些集。 */
   if (r.kind === 'video' && (r.noPlay || !r.play)) {
     const coverHTML = r.cover ? `<img class="ex-bili-cover" src="${escAttr(muImg(r.cover))}" alt="${esc(r.title || '')}">` : '';
     const eps = Array.isArray(r.episodes) ? r.episodes : [];
@@ -290,15 +290,19 @@ function exResultHTML(r, plat) {
           `<div class="ex-bili-ep"><span class="ex-ep-idx">${i + 1}</span><span class="ex-ep-title">${esc(e.title || '正片')}</span>${e.badge ? `<span class="ex-ep-badge">${esc(e.badge)}</span>` : ''}</div>`
         ).join('') + `</div>`
       : '';
-    const tip = esc(r.note || '直链受会员或区域限制，完整版需大会员登录；本地解析或境内 IP 通常可拿到试看直链');
+    const tip = esc(r.note || '直链受会员或区域限制，完整版需会员登录；本地解析或境内 IP 通常可拿到试看直链');
+    const vipTag = r.isVip ? '<div class="ex-bili-preview">会员内容 · 完整版需开通VIP</div>'
+      : (r.preview ? '<div class="ex-bili-preview">试看内容 · 完整版需会员</div>' : '');
+    const descHTML = r.desc ? `<div class="ex-bili-desc">${esc(r.desc)}</div>` : '';
     body = `<div class="ex-bili-meta">
         ${coverHTML}
         <div class="ex-bili-info">
           ${r.seasonTitle ? `<div class="ex-bili-season">${esc(r.seasonTitle)}</div>` : ''}
           ${r.episodeCount ? `<div class="ex-bili-count">共 ${r.episodeCount} 集</div>` : ''}
-          ${r.preview ? '<div class="ex-bili-preview">试看内容 · 完整版需大会员</div>' : ''}
+          ${vipTag}
         </div>
       </div>
+      ${descHTML}
       ${epList}
       <div class="ex-bili-tip">${tip}</div>`;
     total = 0; /* 没有可存直链，禁止存入 */

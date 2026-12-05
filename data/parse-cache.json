@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T02:40:49.730Z",
+  "updated": "2026-12-05T02:42:00.509Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -7914,6 +7914,30 @@
       "xVideos": 1,
       "xFailed": [],
       "ts": "2026-12-05T02:40:49.725Z",
+      "engine": "1.2.0"
+    },
+    "x:2128232721696661700": {
+      "kind": "video",
+      "images": [
+        "data/xmedia/xm_5eeae3543c5560cb.jpg"
+      ],
+      "play": "data/xmedia/xm_90c17f1b2128ad34.mp4",
+      "cover": "data/xmedia/xm_5eeae3543c5560cb.jpg",
+      "title": "@mrbeast_update · MrBeast posted on his Instagram!",
+      "platform": "x",
+      "platformName": "X",
+      "via": "X 专用通道 · FxTwitter（开源 FxEmbed）（开源免费网关）",
+      "channel": "x-only",
+      "source": "FxTwitter（开源 FxEmbed）",
+      "xAuthor": "MrBeast Updates",
+      "xHandle": "mrbeast_update",
+      "xText": "MrBeast posted on his Instagram!",
+      "xCreated": "Wed Dec 02 20:59:56 +0000 2026",
+      "xAvatar": "data/xmedia/xm_b72b48dd4789afb1.jpg",
+      "xPhotos": 1,
+      "xVideos": 1,
+      "xFailed": [],
+      "ts": "2026-12-05T02:42:00.503Z",
       "engine": "1.2.0"
     }
   },

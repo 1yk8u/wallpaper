@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T02:43:24.075Z",
+  "updated": "2026-12-05T02:45:22.832Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -7962,6 +7962,30 @@
       "xVideos": 1,
       "xFailed": [],
       "ts": "2026-12-05T02:43:24.071Z",
+      "engine": "1.2.0"
+    },
+    "x:2128897246800584932": {
+      "kind": "video",
+      "images": [
+        "data/xmedia/xm_65fa975a6438fcc7.jpg"
+      ],
+      "play": "data/xmedia/xm_721c5942d7bbd7da.mp4",
+      "cover": "data/xmedia/xm_65fa975a6438fcc7.jpg",
+      "title": "@mrbeast_update · MrBeast posted a new tiktok! \"Get your tickets now! Watch An",
+      "platform": "x",
+      "platformName": "X",
+      "via": "X 专用通道 · FxTwitter（开源 FxEmbed）（开源免费网关）",
+      "channel": "x-only",
+      "source": "FxTwitter（开源 FxEmbed）",
+      "xAuthor": "MrBeast Updates",
+      "xHandle": "mrbeast_update",
+      "xText": "MrBeast posted a new tiktok! \"Get your tickets now! Watch Angry Birds 3 in theaters December 23rd. #AngryBirdsPartner @AngryBirdsMovie #AngryBirdsMovie3\"",
+      "xCreated": "Fri Dec 04 17:00:31 +0000 2026",
+      "xAvatar": "data/xmedia/xm_d985fc55c34f8da9.jpg",
+      "xPhotos": 1,
+      "xVideos": 1,
+      "xFailed": [],
+      "ts": "2026-12-05T02:45:22.828Z",
       "engine": "1.2.0"
     }
   },

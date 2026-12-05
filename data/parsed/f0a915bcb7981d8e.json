@@ -1,0 +1,29 @@
+{
+  "key": "x:2127451876119683442",
+  "ok": true,
+  "data": {
+    "kind": "video",
+    "images": [
+      "data/xmedia/xm_9f0e4eeffc42379d.jpg"
+    ],
+    "play": "data/xmedia/xm_5324a940df702ecd.mp4",
+    "cover": "data/xmedia/xm_9f0e4eeffc42379d.jpg",
+    "title": "@mrbeast_update · MrBeast uploaded a YouTube short!",
+    "platform": "x",
+    "platformName": "X",
+    "via": "X 专用通道 · FxTwitter（开源 FxEmbed）（开源免费网关）",
+    "channel": "x-only",
+    "source": "FxTwitter（开源 FxEmbed）",
+    "xAuthor": "MrBeast Updates",
+    "xHandle": "mrbeast_update",
+    "xText": "MrBeast uploaded a YouTube short!",
+    "xCreated": "Mon Nov 30 17:17:08 +0000 2026",
+    "xAvatar": "data/xmedia/xm_af281af55a0d546b.jpg",
+    "xPhotos": 1,
+    "xVideos": 1,
+    "xFailed": [],
+    "ts": "2026-12-05T02:39:06.552Z"
+  },
+  "engine": "1.2.0",
+  "ts": "2026-12-05T02:39:06.552Z"
+}

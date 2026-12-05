@@ -1,0 +1,29 @@
+{
+  "key": "x:2128530373734699371",
+  "ok": true,
+  "data": {
+    "kind": "video",
+    "images": [
+      "data/xmedia/xm_c89419eadca9e412.jpg"
+    ],
+    "play": "data/xmedia/xm_72345f4fe893afb1.mp4",
+    "cover": "data/xmedia/xm_c89419eadca9e412.jpg",
+    "title": "@mrbeast_update · MrBeast posted a new tiktok! \"World champions from 196 natio",
+    "platform": "x",
+    "platformName": "X",
+    "via": "X 专用通道 · FxTwitter（开源 FxEmbed）（开源免费网关）",
+    "channel": "x-only",
+    "source": "FxTwitter（开源 FxEmbed）",
+    "xAuthor": "MrBeast Updates",
+    "xHandle": "mrbeast_update",
+    "xText": "MrBeast posted a new tiktok! \"World champions from 196 nations compete to win $5 million! I can't wait for you to watch Season 3 of Beast Games, it's the best yet and premieres Dec 16th on Prime Video\"",
+    "xCreated": "Thu Dec 03 16:42:41 +0000 2026",
+    "xAvatar": "data/xmedia/xm_b4a917837c78a2d1.jpg",
+    "xPhotos": 1,
+    "xVideos": 1,
+    "xFailed": [],
+    "ts": "2026-12-05T02:43:24.071Z"
+  },
+  "engine": "1.2.0",
+  "ts": "2026-12-05T02:43:24.071Z"
+}

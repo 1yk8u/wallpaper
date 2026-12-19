@@ -15,6 +15,22 @@ const PLATFORMS = {
   bilibili:   { name: '哔哩哔哩', test: /bilibili\.com|b23\.tv|bilibili\.tv/i },
   xiaohongshu:{ name: '小红书', test: /xiaohongshu\.com|xhslink\.com|xhscdn/i },
 };
+/* 扩展平台：本站自研引擎未覆盖，走服务端聚合通道 parse-plus.mjs。
+ * 与 netlify/functions/parse-plus.mjs 的 PLAT 表保持同构。 */
+/* 只保留实测稳定可用的平台：YouTube / TikTok / 微博。
+ * 西瓜视频（ixigua/toutiao）实测聚合接口解析失败、本站也无自研通道，已移除。 */
+const PLATFORMS_PLUS = {
+  youtube:     { name: 'YouTube',   test: /youtube\.com|youtu\.be|yt\.be/i },
+  tiktok:      { name: 'TikTok',    test: /tiktok\.com|vt\.tiktok/i },
+  weibo:       { name: '微博',       test: /weibo\.com|weibo\.cn|t\.cn/i },
+};
+function detectPlatformPlus(u) {
+  const s = String(u || '');
+  for (const k in PLATFORMS_PLUS) {
+    if (PLATFORMS_PLUS[k].test.test(s)) return Object.assign({ key: k }, PLATFORMS_PLUS[k]);
+  }
+  return null;
+}
 function detectPlatform(u) {
   const s = String(u || '').toLowerCase();
   for (const k in PLATFORMS) {
@@ -531,10 +547,37 @@ async function startExtract() {
 
   const url = extractURL(raw);
   if (!url) { toast('没找到链接', 'warn'); if (inp) inp.focus(); return; }
+
+  /* 扩展平台（YouTube / TikTok / 微博）走服务端聚合通道，
+   * 与自家三层链路完全独立：不需要仓库代抓，也不写 parse-cache。 */
+  const platPlus = detectPlatformPlus(url);
+  if (platPlus) {
+    exBusy = true;
+    try {
+      exStatus('正在通过扩展通道解析 ' + platPlus.name + '…', '');
+      const ep = '/.netlify/functions/parse-plus?url=' + encodeURIComponent(url);
+      const j = await withTimeout(fetch(ep, { cache: 'no-store' }), 35000, '扩展解析超时');
+      const r = await j.json();
+      if (!r || !r.ok) throw new Error((r && r.error) || '扩展解析失败');
+      /* 复用同一套结果渲染 + 存库流程，字段结构与自家引擎一致 */
+      renderExtract({
+        kind: r.kind, title: r.title, cover: r.cover, play: r.play,
+        backupPlay: r.backupPlay, images: r.images, author: r.author,
+        via: r.via, platform: r.platform, platformName: r.platformName,
+        fromCache: !!r.fromCache, sourceUrl: url
+      }, platPlus, url);
+      exStatus('✅ ' + platPlus.name + ' 解析完成' + (r.fromCache ? '（缓存秒出）' : ''), 'ok');
+    } catch (e) {
+      exStatus('解析失败：' + (e.message || e), 'bad');
+      showFailHelp(url, (e.message || String(e)));
+    } finally { exBusy = false; }
+    return;
+  }
+
   const plat = detectPlatform(url);
   if (!plat) {
-    exStatus('暂不支持这个平台：目前支持 X / 抖音 / 快手 / B站 / 小红书（音乐支持 网易云 / 汽水）', 'bad');
-    showFailHelp(url, '粘贴 X / 抖音 / 快手 / B站 / 小红书 的分享链接即可解析。');
+    exStatus('暂不支持这个平台：支持 X / 抖音 / 快手 / B站 / 小红书 / YouTube / TikTok / 微博（音乐支持 网易云 / 汽水 / QQ音乐）', 'bad');
+    showFailHelp(url, '粘贴 X / 抖音 / 快手 / B站 / 小红书 / YouTube / TikTok / 微博 的分享链接即可解析。');
     return;
   }
 

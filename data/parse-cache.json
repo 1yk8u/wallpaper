@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T08:20:57.330Z",
+  "updated": "2026-12-19T08:25:22.254Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -8028,6 +8028,28 @@
       "platform": "kuaishou",
       "engine": "1.2.0",
       "ts": "2026-12-19T08:20:57.326Z"
+    },
+    "netease:1903035009": {
+      "kind": "music",
+      "platform": "netease",
+      "id": "1903035009",
+      "title": "失眠播报",
+      "artist": "苏星婕",
+      "album": "失眠播报",
+      "cover": "data/covers/cv_a74b41fbe7aebce4.jpg",
+      "localAudio": "",
+      "audioExt": "",
+      "audioSize": 0,
+      "audioMime": "",
+      "noPlay": true,
+      "note": "官方未开放试听直链（版权或需登录）",
+      "matched": false,
+      "source": "网易云官方试听（自家仓库同源缓存）",
+      "key": "netease:1903035009",
+      "ts": "2026-12-19T08:25:22.250Z",
+      "via": "网易云官方试听（自家仓库同源缓存）",
+      "platformName": "网易云音乐",
+      "engine": "1.2.0"
     }
   },
   "engine": "1.2.0"

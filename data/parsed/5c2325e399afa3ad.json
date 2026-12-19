@@ -1,6 +1,7 @@
 {
   "key": "v.kuaishou.com/kffqxtkz",
   "ok": true,
+  "cached": true,
   "data": {
     "kind": "image",
     "images": [
@@ -39,11 +40,9 @@
     "title": "该换动态壁纸了 #壁纸 #动态壁纸 #平板壁纸 #动态背景图",
     "via": "免费聚合接口",
     "platform": "kuaishou",
-    "platformName": "快手",
-    "author": "",
-    "backupPlay": [],
+    "engine": "1.2.0",
     "ts": "2026-12-19T08:20:57.326Z"
   },
   "engine": "1.2.0",
-  "ts": "2026-12-19T08:20:57.326Z"
+  "ts": "2026-12-19T08:23:01.361Z"
 }

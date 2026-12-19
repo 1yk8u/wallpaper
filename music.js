@@ -54,6 +54,19 @@ const Music = (() => {
     .replace(/[\\/:*?"<>|]/g, '_').slice(0, 80) + '.' + (s.audioExt === 'm4a' ? 'm4a' : 'mp3');
 
   function detect(text) { return PLATS.find(p => p.test.test(String(text || ''))) || null; }
+
+  /* ===== 跨平台搜歌：任意歌名 / QQ音乐·酷狗·咪咕·Apple Music 口令 → 网易云 id =====
+   * 服务端用网易云官方搜索接口匹配（netlify/functions/music-search.mjs），
+   * 拿到 id 后构造标准网易云链接，直接复用下面已有的 parse→enrich 链路，
+   * 因此试听 / 同源音频 / 存库逻辑完全不用动。 */
+  async function searchSong(q) {
+    const ep = '/.netlify/functions/music-search?q=' + encodeURIComponent(q) + '&limit=6';
+    const r = await (typeof withTimeout === 'function'
+      ? withTimeout(fetch(ep, { cache: 'no-store' }), 20000, '搜歌超时')
+      : fetch(ep, { cache: 'no-store' }));
+    const j = await r.json();
+    return j;
+  }
   function brand(p, size) {
     return `<span class="mu-brand" style="--mc:${p.color};--ms:${size || 22}px">${svg()}${p.glyph}</span>`;
   }
@@ -420,15 +433,32 @@ const Music = (() => {
     return box;
   }
 
-  function runInto(raw, container, opts) {
+  async function runInto(raw, container, opts) {
     const box = typeof container === 'string' ? $(container) : container;
     if (!box) return null;
     if (!String(raw || '').trim()) {
       box.classList.remove('hidden');
-      box.innerHTML = '<div class="mu-err">先粘贴汽水 / 网易云的分享链接。</div>';
+      box.innerHTML = '<div class="mu-err">粘贴网易云 / 汽水链接，或输入歌名、歌手搜歌。</div>';
       return null;
     }
-    const s = parse(raw);
+    let input = String(raw).trim();
+
+    /* 未被现有平台识别 → 当作跨平台搜歌（歌名 / QQ音乐·酷狗·咪咕·Apple Music 口令） */
+    if (!detect(input)) {
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="mu-enrich">正在全网搜歌…</div>';
+      try {
+        const j = await searchSong(input);
+        if (!j.ok || !j.best) throw new Error((j && j.error) || '没找到匹配的歌曲');
+        input = j.best.url + '  ' + j.best.title + (j.best.artist ? ' - ' + j.best.artist : '');
+        if (typeof toast === 'function') toast('已匹配到：' + j.best.title + (j.best.artist ? ' - ' + j.best.artist : ''), 'ok');
+      } catch (e) {
+        box.innerHTML = '<div class="mu-err">搜歌失败：' + esc(e && e.message || e) + '</div>';
+        return null;
+      }
+    }
+
+    const s = parse(input);
     const b = renderInto(box, [s], opts && opts.note);
     if (!(opts && opts.noEnrich)) {
       const row = b && b.querySelector('.mu-row');

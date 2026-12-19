@@ -65,7 +65,8 @@ async function feedBing(page, mkt) {
       cat: '必应壁纸',
       kind: 'image',
       url: url + '_1920x1080.jpg',
-      thumb: url + '_480x270.jpg',
+      /* 必应不支持 _480x270（404）；_400x240 是官方支持的缩略尺寸 */
+      thumb: url + '_400x240.jpg',
       src: 'feed', source: 'bing', site: 'Bing',
       author: String(im.copyright || '').match(/\(©\s*([^)]+)\)/)?.[1] || '',
       date: im.enddate ? String(im.enddate).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : ''

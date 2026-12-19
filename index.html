@@ -75,6 +75,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14.5" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M5.5 17l4.5-4.5 3.2 3.2 2.6-2.6 3 3"/></svg>
       壁纸
     </button>
+    <button class="tab" role="tab" data-tab="feeds">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.3 5.3 3.3 8.5S14.2 18.1 12 20.5c-2.2-2.4-3.3-5.3-3.3-8.5S9.8 5.9 12 3.5z"/></svg>
+      图库
+    </button>
     <button class="tab" role="tab" data-tab="extract">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9.5"/><path d="m7.8 10 4.2 4.2L16.2 10"/><path d="M4.5 19.5h15"/></svg>
       解析
@@ -108,6 +112,19 @@
     </div>
   </section>
 
+  <!-- ================= 图库（外部公开图源，服务端聚合） ================= -->
+  <section id="tab-feeds" class="page">
+    <div class="filters">
+      <div class="chip-group cat-line" id="feed-sources"></div>
+    </div>
+    <p class="feed-note">必应每日壁纸 / Unsplash 精选 / Picsum 摄影图，由本站服务端聚合，点开可预览与下载。图片版权归各平台与摄影师所有，仅供浏览学习。</p>
+    <div id="feed-grid" class="grid"></div>
+    <div id="feed-empty" class="empty hidden">
+      <p id="feed-empty-text">这个来源暂时没有图片</p>
+      <button id="feed-retry" class="btn ghost">重试</button>
+    </div>
+  </section>
+
   <!-- ================= 解析（自研：直连 + 自家仓库中转） ================= -->
   <section id="tab-extract" class="page">
     <div class="card ex-card">
@@ -118,7 +135,7 @@
       <p class="ex-hint">粘贴分享链接 → 本机缓存秒出 → 自家仓库缓存 → 自家仓库代抓。X（推特）走专用通道：只有 X 链接才启用，图片/视频/作者头像全部搬进自家仓库同源加载，零第三方地址；其它平台不受影响。</p>
 
       <div class="row paste-row">
-        <input id="ex-link" type="text" placeholder="把 X / 抖音 / 快手 / B站 / 小红书 分享链接粘到这里…" enterkeyhint="go" autocomplete="off" spellcheck="false">
+        <input id="ex-link" type="text" placeholder="X / 抖音 / 快手 / B站 / 小红书 / YouTube / TikTok / 微博 分享链接…" enterkeyhint="go" autocomplete="off" spellcheck="false">
       </div>
       <div class="row paste-row">
         <button id="ex-paste" class="btn primary big">快捷粘贴</button>
@@ -129,7 +146,7 @@
       <div id="ex-status" class="ex-status hidden"></div>
       <div id="ex-result" class="ex-result hidden"></div>
 
-      <p class="fine">支持 X / 抖音 / 快手 / B站 / 小红书，全部由本站自研实现，不经过任何第三方解析工具站。X 用开源免费网关（FxTwitter / weserv）取元数据，图片、视频、作者头像由自家仓库代抓成同源文件，页面零第三方地址、可持续无限解析；该通道只在链接是 X 时启动，其它平台完全不触发。解析结果需手动点「存入壁纸库」才会保存。下载与版权请遵守对应平台规则，作品版权归原作者所有。</p>
+      <p class="fine">支持 X / 抖音 / 快手 / B站 / 小红书 / YouTube / TikTok / 微博。前五个平台由本站自研实现，不经过任何第三方解析工具站；X 用开源免费网关（FxTwitter / weserv）取元数据，图片、视频、作者头像由自家仓库代抓成同源文件。YouTube / TikTok / 微博 走服务端扩展解析通道（本站自建的中转函数），结果同样可预览、下载、存入壁纸库。解析结果需手动点「存入壁纸库」才会保存。下载与版权请遵守对应平台规则，作品版权归原作者所有。</p>
     </div>
 
     <!-- ===== 自研音乐解析（纯前端，汽水 + 网易云） ===== -->
@@ -141,7 +158,7 @@
       <p class="ex-hint">粘贴分享链接或整段分享口令，本地立即出带平台图标 / 音符 / 封面的歌曲卡片；音频与封面由自家仓库代抓后存成同源文件，页面不出现任何第三方音频地址。</p>
       <div class="mu-plats" id="mu-plats"></div>
       <div class="row paste-row">
-        <input id="mu-link" type="text" placeholder="粘贴汽水音乐 / 网易云的分享链接…" enterkeyhint="go" autocomplete="off" spellcheck="false">
+        <input id="mu-link" type="text" placeholder="粘贴网易云 / 汽水链接，或直接输入歌名 / 歌手搜歌…" enterkeyhint="go" autocomplete="off" spellcheck="false">
       </div>
       <div class="row paste-row">
         <button id="mu-paste" class="btn primary big">快捷粘贴 · 自动解析</button>
@@ -149,7 +166,7 @@
         <button id="mu-test" class="btn ghost big">双平台自测</button>
       </div>
       <div id="mu-result" class="mu-result hidden"></div>
-      <p class="fine">点上方平台图标可填入示例链接（汽水那条就是你发的《Gasolina》分享口令）；点「双平台自测」一次跑完两家，给出识别 + 同源音频 + 自家缓存三项结果。汽水优先官方原版音频（M4A），网易云为官方试听（MP3）；歌名 / 歌手 / 封面 / 音频全部存到本站自己的仓库，播放和下载走本站同源文件（流式秒开，不用等整首下完），只有「存到壁纸库」才取字节转本地文件，汽水和网易云都不走第三方直连。首次解析要等自家仓库抓一次（约半分钟），之后同源缓存秒出。版权归原平台及权利人，仅个人试听收藏。</p>
+      <p class="fine">支持网易云 / 汽水链接；也可以直接输入<b>歌名或歌手</b>全网搜歌（QQ音乐 / 酷狗 / 咪咕 / Apple Music 的分享口令同样可贴，自动匹配成网易云曲库）——匹配后复用同一套试听与存库链路。点上方平台图标可填入示例链接；点「双平台自测」一次跑完两家，给出识别 + 同源音频 + 自家缓存三项结果。汽水优先官方原版音频（M4A），网易云为官方试听（MP3）；歌名 / 歌手 / 封面 / 音频全部存到本站自己的仓库，播放和下载走本站同源文件，只有「存到壁纸库」才取字节转本地文件。首次解析要等自家仓库抓一次（约半分钟），之后同源缓存秒出。版权归原平台及权利人，仅个人试听收藏。</p>
     </div>
   </section>
 </main>
@@ -283,6 +300,7 @@
 <script src="img-accel.js?v=20261117A"></script>
 <script src="player.js?v=20261120A"></script>
 <script src="app.js?v=20261128F"></script>
+<script src="feeds.js?v=20261219A"></script>
 <script src="extractor.js?v=20261129A"></script>
 <script src="music.js?v=20261129A"></script>
 <script src="payment.js?v=20261128E"></script>

@@ -1,7 +1,6 @@
 {
   "key": "v.kuaishou.com/kffqxtkz",
   "ok": true,
-  "cached": true,
   "data": {
     "kind": "image",
     "images": [
@@ -36,13 +35,15 @@
       "https://p2.a.yximgs.com/ufile/atlas/NTI1ODc5NzE3NDQ1OTY3Nzc1Nl8xNzY1NjM0ODEyMzAw_28.jpg"
     ],
     "play": "",
-    "cover": "https://p23.a.yximgs.com/upic/2025/12/13/22/BMjAyNTEyMTMyMjA2NTJfMzQzMTU3MDAzMF8xODIyNzc0NDY4NzZfMl82_B04ea9eb40d4c2f7cd4272a502aacb216.jpg?clientCacheKey=3xrxe65zh24a39g.jpg&di=73bea908&bp=10000",
+    "cover": "https://p23.a.yximgs.com/upic/2025/12/13/22/BMjAyNTEyMTMyMjA2NTJfMzQzMTU3MDAzMF8xODIyNzc0NDY4NzZfMl82_B04ea9eb40d4c2f7cd4272a502aacb216.jpg?clientCacheKey=3xrxe65zh24a39g.jpg&di=65c80eb0&bp=10000",
     "title": "该换动态壁纸了 #壁纸 #动态壁纸 #平板壁纸 #动态背景图",
     "via": "免费聚合接口",
     "platform": "kuaishou",
-    "engine": "1.2.0",
-    "ts": "2026-12-19T08:20:57.326Z"
+    "platformName": "快手",
+    "author": "",
+    "backupPlay": [],
+    "ts": "2026-12-19T09:55:41.668Z"
   },
   "engine": "1.2.0",
-  "ts": "2026-12-19T08:23:01.361Z"
+  "ts": "2026-12-19T09:55:41.668Z"
 }

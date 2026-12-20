@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T03:16:00.028Z",
+  "updated": "2026-12-20T03:22:48.331Z",
   "entries": {
     "v.kuaishou.com/jofuaju2": {
       "kind": "images",
@@ -8070,6 +8070,26 @@
       "platform": "xiaohongshu",
       "engine": "1.2.0",
       "ts": "2026-12-20T03:16:00.023Z"
+    },
+    "xhslink.com/o/5ffvkt42te8": {
+      "kind": "image",
+      "images": [
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c005pqnkbpn3ctfjotgq4g?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c0g5pqnkbpn3ctfs7f7ofo?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c105pqnkbpn3ctfigilfb8?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c1g5pqnkbpn3ctfds5hauo?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c205pqnkbpn3ctfkkde0n8?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c2g5pqnkbpn3ctfjdqijj0?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c305pqnkbpn3ctffc8rj78?imageView2/2/w/0/format/jpg",
+        "https://ci.xiaohongshu.com/notes_pre_post/1040g3k0328gih8431c3g5pqnkbpn3ctff6098do?imageView2/2/w/0/format/jpg"
+      ],
+      "play": "",
+      "cover": "",
+      "title": "又是🍁这组是亚运公园的枫叶🍁原来我周末去了那么多地方[自拍R][自拍R][自拍R] #ootd# #ootd穿搭# #OOTS# #一张图代表秋天#",
+      "via": "免费聚合接口",
+      "platform": "xiaohongshu",
+      "engine": "1.2.0",
+      "ts": "2026-12-20T03:22:48.324Z"
     }
   },
   "engine": "1.2.0"
